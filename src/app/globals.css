@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+:root {
+  --background: #05050a;
+  --foreground: #ffffff;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 3D Core Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Beautiful Aesthetic Background Mesh */
+@keyframes mesh-shift {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+.aesthetic-bg {
+  background-color: #05050a;
+  position: relative;
+}
+
+.aesthetic-bg::before {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(120, 0, 255, 0.1) 0%, transparent 30%),
+    radial-gradient(circle at 90% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 30%),
+    radial-gradient(circle at 50% 50%, rgba(255, 0, 128, 0.05) 0%, transparent 50%);
+  background-size: 200% 200%;
+  animation: mesh-shift 25s ease-in-out infinite alternate;
+  z-index: -2;
+}
+
+/* Core 3D Cyber Grid Environment */
+@keyframes grid-scroll {
+  0% { transform: perspective(1000px) rotateX(75deg) translateY(0); }
+  100% { transform: perspective(1000px) rotateX(75deg) translateY(50px); }
+}
+
+.aesthetic-bg::after {
+  content: '';
+  position: fixed;
+  top: 40%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: 
+    linear-gradient(to right, rgba(0, 212, 255, 0.15) 2px, transparent 2px),
+    linear-gradient(to bottom, rgba(120, 0, 255, 0.15) 2px, transparent 2px);
+  background-size: 50px 50px;
+  animation: grid-scroll 2s linear infinite;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 20%, transparent 80%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,1) 20%, transparent 80%);
+  z-index: -1;
+  pointer-events: none;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.glass-card {
+  background: rgba(20, 20, 25, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  transform: translateZ(0); /* Force into standalone GPU layer to protect against TFJS paint lag */
+  will-change: transform;
+}
+
+/* Automated 3D Levitation */
+@keyframes levitate-smooth {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+
+.box-float {
+  animation: levitate-smooth 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform; /* Eliminates mathematical redraws */
+}
+
+/* Beautiful 3D Typography */
+.text-3d {
+  text-shadow: 
+    0 1px 0px rgba(255,255,255,0.2),
+    0 2px 0px rgba(120, 0, 255, 0.5),
+    0 3px 0px rgba(120, 0, 255, 0.3),
+    0 5px 10px rgba(0,0,0,0.5),
+    0 10px 20px rgba(0,0,0,0.3);
+  transform: translateZ(0);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), text-shadow 0.4s ease;
+}
+
+.text-3d:hover {
+  transform: translateY(-6px) scale(1.03);
+  text-shadow: 
+    0 2px 0px rgba(255,255,255,0.3),
+    0 4px 0px rgba(0, 212, 255, 0.5),
+    0 6px 0px rgba(120, 0, 255, 0.4),
+    0 15px 25px rgba(0,0,0,0.6),
+    0 25px 45px rgba(0,0,0,0.4);
+}
+
+/* Native hardware-accelerated entrance animations */
+@keyframes slideUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+.animate-waterfall {
+  opacity: 0;
+  animation: slideUpFade 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* Flawless Fast Card Physics (Optimized for 0 lag) */
+.card-3d-hover {
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1); /* Faster, lighter transition */
+  position: relative;
+  will-change: transform;
+}
+
+.card-3d-hover:hover {
+  transform: translateY(-8px) scale(1.02); /* Pure 2D matrix, vastly faster than WebGL 3D */
+}
+
+/* Animate opacity instead of box-shadow mathematically for 60FPS! */
+.card-3d-hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5rem;
+  box-shadow: 
+    0 30px 60px -15px rgba(120, 0, 255, 0.2),
+    0 0 20px rgba(0, 212, 255, 0.1);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: -1;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.card-3d-hover:hover::before {
+  opacity: 1;
+}
+
+/* Hyper-Neon Magic Button */
+@keyframes spin-gradient {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.btn-magic {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  z-index: 1;
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: transform 0.3s ease;
+  transform: translateZ(0); /* Zero paint lag */
+}
+
+.btn-magic:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.btn-magic:active {
+  transform: scale(0.95);
+}
+
+.btn-magic::before {
+  content: '';
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: conic-gradient(from 0deg, transparent 70%, #00d4ff 80%, #7800ff 90%, transparent 100%);
+  animation: spin-gradient 4s linear infinite;
+  z-index: -2;
+  will-change: transform;
+}
+
+.btn-magic::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: #0a0a0f;
+  border-radius: calc(1rem - 2px);
+  z-index: -1;
+  transition: background 0.3s ease;
+}
+
+.btn-magic:hover::after {
+  background: rgba(15, 15, 25, 0.8);
+}
+
+/* Master 3D Background Structure Matrix */
+.floating-cube-system {
+  perspective: 1500px;
+}
+
+@keyframes slow-spin-3d {
+  0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  100% { transform: rotateX(360deg) rotateY(720deg) rotateZ(180deg); }
+}
+
+.cube {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  transform-style: preserve-3d;
+  animation: slow-spin-3d 40s linear infinite;
+  will-change: transform;
+}
+
+.cube .face {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: rgba(120, 0, 255, 0.02);
+  border: 1px solid rgba(0, 212, 255, 0.15);
+  box-shadow: inset 0 0 60px rgba(0, 212, 255, 0.05), 0 0 60px rgba(120, 0, 255, 0.05);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.cube .face.front  { transform: translateZ(150px); }
+.cube .face.back   { transform: rotateY(180deg) translateZ(150px); }
+.cube .face.right  { transform: rotateY(90deg) translateZ(150px); }
+.cube .face.left   { transform: rotateY(-90deg) translateZ(150px); }
+.cube .face.top    { transform: rotateX(90deg) translateZ(150px); }
+.cube .face.bottom { transform: rotateX(-90deg) translateZ(150px); }
