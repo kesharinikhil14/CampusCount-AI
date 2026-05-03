@@ -59,7 +59,7 @@ export default function RootLayout({
             
             {/* Nav Links */}
             <nav className="hidden md:flex items-center space-x-8 text-sm font-bold tracking-widest uppercase">
-              {['About', 'Tech', 'Reviews', 'Contact'].map((item) => (
+              {['About', 'Tech', 'Reviews', 'Contact', 'Attendance'].map((item) => (
                 <Link 
                   key={item} 
                   href={`/${item.toLowerCase()}`}

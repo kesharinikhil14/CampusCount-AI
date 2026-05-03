@@ -14,7 +14,7 @@ export default function DashboardPage() {
   const [peopleCount, setPeopleCount] = useState(0);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [lastMessageSent, setLastMessageSent] = useState<Date | null>(null);
-  const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+  const [generatingReportType, setGeneratingReportType] = useState<'whatsapp' | 'email' | null>(null);
 
   // Initialize TFJS Model
   useEffect(() => {
@@ -137,8 +137,13 @@ export default function DashboardPage() {
   }, [detectFrame, isModelLoading, isCameraActive]);
 
   const handleSendSnapshot = async () => {
-    if (!videoRef.current || !canvasRef.current || isGeneratingReport) return;
-    setIsGeneratingReport(true);
+    if (!videoRef.current || !canvasRef.current || generatingReportType) return;
+    setGeneratingReportType('whatsapp');
+    if (!isCameraActive || videoRef.current.videoWidth === 0 || videoRef.current.videoHeight === 0) {
+      alert("Please ensure the camera is active and fully loaded before generating a report.");
+      setGeneratingReportType(null);
+      return;
+    }
     
     // Create temporary offscreen rendering context
     const exportCanvas = document.createElement('canvas');
@@ -147,7 +152,7 @@ export default function DashboardPage() {
     const exportCtx = exportCanvas.getContext('2d');
     
     if (!exportCtx) {
-      setIsGeneratingReport(false);
+      setGeneratingReportType(null);
       return;
     }
     
@@ -155,41 +160,67 @@ export default function DashboardPage() {
     exportCtx.drawImage(canvasRef.current, 0, 0);
 
     try {
-      const blob = await new Promise<Blob | null>(resolve => 
-        exportCanvas.toBlob(resolve, 'image/png')
-      );
-      if (!blob) throw new Error("Could not convert rendering context to Blob.");
+      const base64Image = exportCanvas.toDataURL('image/jpeg');
 
-      const file = new File([blob], 'optical-scan-frame.png', { type: 'image/png' });
+      const timeStamp = new Date().getTime();
+      const timeStr = new Date(timeStamp).toLocaleTimeString();
+      const messageChunk = `🚨 *Optical Sensor Alert*\n\n👥 *Total Verified Entities:* ${peopleCount}\n⏰ *Timestamp:* ${timeStr}`;
 
-      const timeStamp = new Date().toLocaleTimeString();
-      const messageChunk = `[Optical Sensor Alert]\nTotal Verified Entities: ${peopleCount}\nTimestamp: ${timeStamp}`;
-
-      await navigator.clipboard.write([
-        new ClipboardItem({ [file.type]: file })
-      ]);
+      let imageUrl = "";
       
-      // Force native WhatsApp Application protocol targeted at specific number
+      const upRes = await fetch('/api/upload', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ imageBase64: base64Image })
+      });
+      const upData = await upRes.json();
+      if (upData.success) {
+         imageUrl = upData.url;
+      } else {
+         console.error("Upload proxy rejected", upData.error);
+      }
+
+      const finalPayload = imageUrl 
+          ? `${messageChunk}\n\n📸 *Proof:* ${imageUrl}`
+          : messageChunk;
+
+      await fetch('/api/whatsapp', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({ 
+             count: peopleCount, 
+             timestamp: timeStamp, 
+             customMessage: finalPayload, 
+             imageUrl 
+         })
+      });
+
+      // Force native WhatsApp Application protocol targeted at specific number (WITHOUT TWILIO)
       const phoneNumber = "919336237373";
-      const waLink = `whatsapp://send?phone=${phoneNumber}&text=${encodeURIComponent(messageChunk + "\n\n(Camera frame securely copied to system clipboard. Please press Ctrl+V to paste it here.)")}`;
+      const waLink = `whatsapp://send?phone=${phoneNumber}&text=${encodeURIComponent(finalPayload)}`;
       
       // Fallback if whatsapp:// fails
       window.open(waLink, '_self');
       setTimeout(() => {
-        window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(messageChunk + "\n\n(Camera frame securely copied to system clipboard. Please press Ctrl+V to paste it here.)")}`, '_blank');
+        window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(finalPayload)}`, '_blank');
       }, 500);
 
       setLastMessageSent(new Date());
     } catch (err) {
       console.error('Frame share halted:', err);
     } finally {
-      setIsGeneratingReport(false);
+      setGeneratingReportType(null);
     }
   };
 
   const handleEmailReport = async () => {
-    if (!videoRef.current || !canvasRef.current || isGeneratingReport) return;
-    setIsGeneratingReport(true);
+    if (!videoRef.current || !canvasRef.current || generatingReportType) return;
+    setGeneratingReportType('email');
+    if (!isCameraActive || videoRef.current.videoWidth === 0 || videoRef.current.videoHeight === 0) {
+      alert("Please ensure the camera is active and fully loaded before generating a report.");
+      setGeneratingReportType(null);
+      return;
+    }
     
     const exportCanvas = document.createElement('canvas');
     exportCanvas.width = videoRef.current.videoWidth;
@@ -197,7 +228,7 @@ export default function DashboardPage() {
     const exportCtx = exportCanvas.getContext('2d');
     
     if (!exportCtx) {
-      setIsGeneratingReport(false);
+      setGeneratingReportType(null);
       return;
     }
     
@@ -230,7 +261,7 @@ export default function DashboardPage() {
     } catch (err) {
       console.error('Email preparation halted:', err);
     } finally {
-      setIsGeneratingReport(false);
+      setGeneratingReportType(null);
     }
   };
 
@@ -319,30 +350,30 @@ export default function DashboardPage() {
             <div className="mt-auto space-y-3">
               <button 
                 onClick={handleSendSnapshot}
-                disabled={isGeneratingReport}
+                disabled={generatingReportType !== null}
                 className="w-full relative overflow-hidden flex items-center justify-center space-x-3 bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600 btn-gradient-sweep text-white py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(52,211,153,0.5)] active:scale-95 transition-all group disabled:opacity-50 disabled:cursor-wait"
               >
                 <div className="absolute inset-0 bg-white/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
-                {isGeneratingReport ? (
+                {generatingReportType === 'whatsapp' ? (
                   <Cpu className="w-5 h-5 relative z-10 animate-spin" />
                 ) : (
                   <Send className="w-5 h-5 relative z-10 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform" />
                 )}
-                <span className="relative z-10">{isGeneratingReport ? "GENERATING..." : "WhatsApp Report"}</span>
+                <span className="relative z-10">{generatingReportType === 'whatsapp' ? "GENERATING..." : "WhatsApp Report"}</span>
               </button>
 
               <button 
                 onClick={handleEmailReport}
-                disabled={isGeneratingReport}
+                disabled={generatingReportType !== null}
                 className="w-full relative overflow-hidden flex items-center justify-center space-x-3 bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-indigo-600 btn-gradient-sweep text-white py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase shadow-[0_0_20px_rgba(79,70,229,0.3)] hover:shadow-[0_0_30px_rgba(217,70,239,0.5)] active:scale-95 transition-all group disabled:opacity-50 disabled:cursor-wait"
               >
                 <div className="absolute inset-0 bg-white/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
-                {isGeneratingReport ? (
+                {generatingReportType === 'email' ? (
                   <Cpu className="w-5 h-5 relative z-10 animate-spin" />
                 ) : (
                   <Mail className="w-5 h-5 relative z-10 group-hover:-translate-y-0.5 transition-transform" />
                 )}
-                <span className="relative z-10">{isGeneratingReport ? "GENERATING..." : "Email Report"}</span>
+                <span className="relative z-10">{generatingReportType === 'email' ? "GENERATING..." : "Email Report"}</span>
               </button>
               
               {lastMessageSent && (
